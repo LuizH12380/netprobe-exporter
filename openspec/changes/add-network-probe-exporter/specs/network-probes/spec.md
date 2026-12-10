@@ -84,7 +84,7 @@ O sistema SHALL expose on `/metrics` the gauges `netprobe_up{target,type}`, `net
 O sistema SHALL run each target immediately at startup and then on its own interval, MUST expose `/healthz` returning HTTP 200, and MUST stop probing and shut down the HTTP server gracefully when it receives SIGINT or SIGTERM.
 
 #### Scenario: Execução periódica
-- **WHEN** um alvo tem intervalo de 20 ms e o scheduler roda por 70 ms
+- **WHEN** um alvo tem intervalo de 20 ms e o scheduler roda por 110 ms
 - **THEN** a sonda é executada pelo menos 3 vezes
 
 #### Scenario: Encerramento

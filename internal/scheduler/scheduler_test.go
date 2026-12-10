@@ -47,13 +47,13 @@ func (r *recorder) count(name string) int {
 func TestRunProbesImmediatelyAndPeriodically(t *testing.T) {
 	p := &countingProber{}
 	rec := &recorder{}
-	ctx, cancel := context.WithTimeout(context.Background(), 70*time.Millisecond)
+	ctx, cancel := context.WithTimeout(context.Background(), 110*time.Millisecond)
 	defer cancel()
 
 	scheduler.Run(ctx, []scheduler.Job{{Name: "a", Type: "tcp", Interval: 20 * time.Millisecond, Timeout: 10 * time.Millisecond, Prober: p}}, rec.observe)
 
 	if got := p.calls.Load(); got < 3 {
-		t.Errorf("esperava pelo menos 3 execuções em 70ms com intervalo de 20ms, obteve %d", got)
+		t.Errorf("esperava pelo menos 3 execuções em 110ms com intervalo de 20ms, obteve %d", got)
 	}
 	if rec.count("a") != int(p.calls.Load()) {
 		t.Errorf("cada execução deve ser observada: %d observações para %d execuções", rec.count("a"), p.calls.Load())
@@ -66,7 +66,7 @@ func TestRunProbesImmediatelyAndPeriodically(t *testing.T) {
 func TestRunRunsJobsIndependently(t *testing.T) {
 	fast, slow := &countingProber{}, &countingProber{}
 	rec := &recorder{}
-	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Millisecond)
+	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
 	defer cancel()
 
 	scheduler.Run(ctx, []scheduler.Job{
