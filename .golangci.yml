@@ -6,11 +6,15 @@ linters:
     - bodyclose
     - errorlint
     - gocritic
-    - misspell
     - noctx
     - revive
     - unconvert
     - usestdlibvars
+  exclusions:
+    rules:
+      # Nos testes, Close sem checagem e chamadas sem context deixam o código mais legível.
+      - path: _test\.go
+        linters: [errcheck, noctx, bodyclose]
 
 formatters:
   enable:

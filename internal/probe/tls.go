@@ -56,7 +56,7 @@ func (t *TLS) Probe(ctx context.Context) Result {
 		return res
 	}
 	elapsed := time.Since(start)
-	defer conn.Close()
+	defer func() { _ = conn.Close() }()
 
 	res := Result{Success: true, Duration: elapsed}
 	if certs := conn.(*tls.Conn).ConnectionState().PeerCertificates; len(certs) > 0 {

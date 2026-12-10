@@ -155,7 +155,7 @@ func TestHTTPProbeExpectedStatus(t *testing.T) {
 
 	res := (&probe.HTTP{URL: srv.URL, ExpectStatus: 200}).Probe(context.Background())
 
-	if !res.Success || res.StatusCode != 200 || res.Duration <= 0 {
+	if !res.Success || res.StatusCode != http.StatusOK || res.Duration <= 0 {
 		t.Fatalf("esperava sucesso com status 200, obteve %+v", res)
 	}
 }
@@ -168,7 +168,7 @@ func TestHTTPProbeUnexpectedStatus(t *testing.T) {
 
 	res := (&probe.HTTP{URL: srv.URL, ExpectStatus: 200}).Probe(context.Background())
 
-	if res.Success || res.StatusCode != 503 || res.Reason != probe.ReasonUnexpectedStatus {
+	if res.Success || res.StatusCode != http.StatusServiceUnavailable || res.Reason != probe.ReasonUnexpectedStatus {
 		t.Fatalf("esperava falha unexpected_status com 503, obteve %+v", res)
 	}
 }
@@ -185,7 +185,7 @@ func TestHTTPProbeDoesNotFollowRedirects(t *testing.T) {
 
 	res := (&probe.HTTP{URL: srv.URL + "/old", ExpectStatus: 301}).Probe(context.Background())
 
-	if !res.Success || res.StatusCode != 301 {
+	if !res.Success || res.StatusCode != http.StatusMovedPermanently {
 		t.Fatalf("esperava 301 sem seguir o redirect, obteve %+v", res)
 	}
 }
@@ -377,4 +377,3 @@ func TestNewBuildsProberForEachType(t *testing.T) {
 		t.Error("New com tipo desconhecido deveria falhar")
 	}
 }
-

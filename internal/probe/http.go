@@ -57,7 +57,7 @@ func (h *HTTP) Probe(ctx context.Context) Result {
 		}
 		return failure(ctx, start, reason, err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, maxBodyBytes))
 
 	res := Result{Duration: time.Since(start), StatusCode: resp.StatusCode}
