@@ -18,7 +18,7 @@ então a stack precisa:
 
 - **Go 1.26** com módulos; binário estático (`CGO_ENABLED=0`).
 - **prometheus/client_golang** com *registry* próprio (não o global).
-- **gopkg.in/yaml.v3** para a configuração, com `KnownFields(true)` (campo desconhecido é erro).
+- **go.yaml.in/yaml/v3** (fork mantido do antigo `gopkg.in/yaml.v3`) para a configuração, com `KnownFields(true)` (campo desconhecido é erro).
 - **log/slog** com `JSONHandler` para logs estruturados (sem dependência externa).
 - **net/http** da biblioteca padrão para `/metrics` e `/healthz`.
 - **Arquitetura em pacotes `internal/`:** `config`, `probe` (interface `Prober` com
