@@ -1,0 +1,41 @@
+schema: spec-driven
+
+context: |
+  Language: Portuguese
+  All artifacts must be written in Portuguese.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+  Projeto: netprobe-exporter, exporter Prometheus em Go (1.26) que executa sondagens de rede
+  (dns, tcp, http, tls) configuradas em YAML e expõe métricas em /metrics.
+  Stack: Go 1.26, prometheus/client_golang, gopkg.in/yaml.v3, log/slog (JSON), net/http da
+  biblioteca padrão; golangci-lint v2; Docker multi-stage (distroless, não-root);
+  Prometheus + Grafana provisionados via docker compose em deploy/.
+  Arquitetura: internal/config (carrega e valida YAML), internal/probe (sondas atrás da
+  interface Prober, dependências como resolver DNS e relógio injetáveis), internal/metrics
+  (registro e coletores), internal/scheduler (roda cada alvo no seu intervalo, respeita
+  context), cmd/netprobe-exporter (wiring, HTTP, sinais).
+  Convenções: TDD (teste antes do código); testes nunca acessam rede externa (usar
+  httptest.Server, listeners em 127.0.0.1, resolver falso, certificado autoassinado gerado
+  no teste); go test -race; commits Conventional Commits em português.
+  Dados de exemplo apenas: example.com, 1.1.1.1, 192.0.2.0/24.
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing
