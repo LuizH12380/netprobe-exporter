@@ -1,0 +1,83 @@
+# Testes unitários das regras: promtool test rules deploy/prometheus/rules_test.yml
+rule_files:
+  - rules.yml
+
+evaluation_interval: 1m
+
+tests:
+  - name: alvo fora dispara após 2 minutos
+    interval: 1m
+    input_series:
+      - series: 'netprobe_up{target="site",type="http"}'
+        values: "1 0 0 0 0"
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: NetprobeTargetDown
+        exp_alerts: []
+      - eval_time: 4m
+        alertname: NetprobeTargetDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              target: site
+              type: http
+            exp_annotations:
+              summary: "Alvo site (http) fora"
+              description: "A sonda http de site falha há mais de 2 minutos. Veja netprobe_probe_errors_total para o motivo."
+
+  - name: certificado perto de expirar
+    interval: 1m
+    input_series:
+      - series: 'netprobe_tls_cert_expiry_days{target="cert"}'
+        values: "13.5x15"
+      - series: 'netprobe_tls_cert_expiry_days{target="ok"}'
+        values: "90x15"
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: NetprobeCertExpiringSoon
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              target: cert
+            exp_annotations:
+              summary: "Certificado de cert expira em menos de 14 dias"
+              description: "Faltam 13.5 dias para o certificado de cert expirar."
+
+  - name: latência p95 acima de 1s
+    interval: 1m
+    input_series:
+      # 10 observações por minuto, todas entre 1s e 2,5s.
+      - series: 'netprobe_duration_seconds_bucket{target="lento",type="http",le="1"}'
+        values: "0x20"
+      - series: 'netprobe_duration_seconds_bucket{target="lento",type="http",le="2.5"}'
+        values: "0+10x20"
+      - series: 'netprobe_duration_seconds_bucket{target="lento",type="http",le="+Inf"}'
+        values: "0+10x20"
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: NetprobeHighLatencyP95
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              target: lento
+              type: http
+            exp_annotations:
+              summary: "Latência p95 alta em lento"
+              description: "p95 de http em lento está em 2.425s (limite 1s) há 10 minutos."
+
+  - name: exporter fora
+    interval: 1m
+    input_series:
+      - series: 'up{job="netprobe",instance="netprobe-exporter:9115"}'
+        values: "0x5"
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: NetprobeExporterDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: netprobe
+              instance: netprobe-exporter:9115
+            exp_annotations:
+              summary: "netprobe-exporter fora do ar"
+              description: "O Prometheus não consegue coletar netprobe-exporter:9115 há mais de 1 minuto."

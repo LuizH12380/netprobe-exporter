@@ -1,0 +1,58 @@
+groups:
+  - name: netprobe-recording
+    rules:
+      # Latência p95 por alvo nos últimos 5 minutos.
+      - record: netprobe:duration_seconds:p95_5m
+        expr: histogram_quantile(0.95, sum by (target, type, le) (rate(netprobe_duration_seconds_bucket[5m])))
+      # Fração de sondas bem-sucedidas na última hora (base para SLO de disponibilidade).
+      - record: netprobe:up:avg_1h
+        expr: avg_over_time(netprobe_up[1h])
+
+  - name: netprobe-alerts
+    rules:
+      - alert: NetprobeExporterDown
+        expr: up{job="netprobe"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "netprobe-exporter fora do ar"
+          description: "O Prometheus não consegue coletar {{ $labels.instance }} há mais de 1 minuto."
+
+      - alert: NetprobeTargetDown
+        expr: netprobe_up == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Alvo {{ $labels.target }} ({{ $labels.type }}) fora"
+          description: "A sonda {{ $labels.type }} de {{ $labels.target }} falha há mais de 2 minutos. Veja netprobe_probe_errors_total para o motivo."
+
+      - alert: NetprobeHighLatencyP95
+        expr: netprobe:duration_seconds:p95_5m > 1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Latência p95 alta em {{ $labels.target }}"
+          description: "p95 de {{ $labels.type }} em {{ $labels.target }} está em {{ $value | humanizeDuration }} (limite 1s) há 10 minutos."
+
+      - alert: NetprobeCertExpiringSoon
+        expr: netprobe_tls_cert_expiry_days < 14
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Certificado de {{ $labels.target }} expira em menos de 14 dias"
+          description: "Faltam {{ $value | printf \"%.1f\" }} dias para o certificado de {{ $labels.target }} expirar."
+
+      # SLO de exemplo: 99% das sondas bem-sucedidas. Dispara quando a última hora
+      # queima o orçamento de erro 14,4x mais rápido que o sustentável (2% do budget mensal em 1h).
+      - alert: NetprobeSLOBurnRateHigh
+        expr: (1 - netprobe:up:avg_1h) > (14.4 * 0.01)
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Orçamento de erro de {{ $labels.target }} queimando rápido"
+          description: "Disponibilidade da última hora de {{ $labels.target }}: {{ $value | humanizePercentage }} de falhas (SLO 99%)."
