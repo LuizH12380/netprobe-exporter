@@ -1,0 +1,56 @@
+# Stack local: exporter + Prometheus (com regras de alerta) + Grafana provisionado.
+# Uso: docker compose -f deploy/docker-compose.yml up -d --build
+# As portas ficam presas em 127.0.0.1 (só acesso local).
+name: netprobe
+
+services:
+  netprobe-exporter:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: netprobe-exporter:local
+    command: ["-config", "/etc/netprobe/netprobe.yml", "-log-level", "info"]
+    volumes:
+      - ./netprobe.yml:/etc/netprobe/netprobe.yml:ro
+    ports:
+      - "127.0.0.1:9115:9115"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=7d
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/rules.yml:/etc/prometheus/rules.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    depends_on:
+      - netprobe-exporter
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:13.4.0
+    environment:
+      # Acesso anônimo só leitura para a demo local; o admin continua admin/admin.
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/netprobe.json
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+volumes:
+  prometheus-data:
+  grafana-data:
