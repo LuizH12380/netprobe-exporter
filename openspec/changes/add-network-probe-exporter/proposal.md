@@ -40,6 +40,6 @@ com autenticação, multi-target via parâmetro de URL no estilo blackbox_export
 ## Impact
 
 - Código novo em `cmd/` e `internal/`; dependências `prometheus/client_golang` e
-  `gopkg.in/yaml.v3`.
+  `go.yaml.in/yaml/v3`.
 - CI com golangci-lint, `go test -race`, `go vet`, build Docker, `promtool check rules` e
   validação OpenSpec.
