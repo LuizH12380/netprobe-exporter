@@ -1,0 +1,17 @@
+# Go
+/bin/
+/dist/
+*.test
+*.out
+coverage.*
+/netprobe-exporter
+
+# Editores / SO
+.vscode/
+.idea/
+.DS_Store
+
+# Segredos
+.env
+.env.*
+.claude/settings.local.json
