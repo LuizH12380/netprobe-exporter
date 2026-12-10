@@ -1,0 +1,28 @@
+# Alvos de exemplo (apenas serviços públicos genéricos).
+# Campos: name, type (dns|tcp|http|tls), target, interval (padrão 30s),
+# timeout (padrão 5s, <= interval) e expect_status (só http, padrão 200).
+targets:
+  - name: example-http
+    type: http
+    target: https://example.com
+    interval: 15s
+    timeout: 5s
+    expect_status: 200
+
+  - name: example-dns
+    type: dns
+    target: example.com
+    interval: 30s
+    timeout: 2s
+
+  - name: cloudflare-dns-tcp
+    type: tcp
+    target: 1.1.1.1:53
+    interval: 15s
+    timeout: 2s
+
+  - name: example-cert
+    type: tls
+    target: example.com:443
+    interval: 5m
+    timeout: 5s
