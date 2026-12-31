@@ -35,7 +35,7 @@ services:
     restart: unless-stopped
 
   grafana:
-    image: grafana/grafana:13.4.0
+    image: grafana/grafana:13.4.1
     environment:
       # Acesso anônimo só leitura para a demo local; o admin continua admin/admin.
       GF_AUTH_ANONYMOUS_ENABLED: "true"
